@@ -9,8 +9,19 @@
   const desc = route.querySelector("desc");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Two layouts in viewBox units: [title, x, y, label position]. "a" = label above, "b" = below.
+  // Layouts in viewBox units: [title, x, y, label position].
+  // Label positions: "a" above, "b" below, "r" right, "l" left of the node.
+  // The one whose shape best matches the space left by the title is drawn.
   const LAYOUTS = {
+    band: {
+      w: 1600, h: 460, font: 34, note: 20, key: 18,
+      taken: [["Brain", 150, 250, "a"], ["Computer science", 520, 128, "a"], ["Information", 885, 200, "b"],
+              ["Communication", 1195, 120, "a"], ["Telephone", 1460, 250, "a"]],
+      short: [["Algorithm", 575, 345, "b"], ["Computer", 1000, 360, "b"]],
+      sirenNote: [520, 36, "a siren: Telephone is still three clicks away", "middle"],
+      shortNote: [575, 418, "one click closer, and the way through"],
+      key: [1180, 420],
+    },
     wide: {
       w: 1600, h: 640, font: 34, note: 20, key: 18,
       taken: [["Brain", 150, 330, "a"], ["Computer science", 520, 170, "a"], ["Information", 885, 270, "b"],
@@ -90,8 +101,17 @@
     return t;
   }
 
+  // Aspect ratios: tall 0.83, wide 2.5, band 3.48. Thresholds sit halfway between them on a log scale.
+  function pickLayout() {
+    const box = route.getBoundingClientRect();
+    const aspect = box.width / Math.max(1, box.height);
+    return aspect < 1.44 ? "tall" : aspect < 2.95 ? "wide" : "band";
+  }
+
+  let current = null;
   function drawRoute(animate) {
-    const L = window.innerWidth / Math.max(1, hero.clientHeight) < 0.95 ? LAYOUTS.tall : LAYOUTS.wide;
+    current = pickLayout();
+    const L = LAYOUTS[current];
     route.setAttribute("viewBox", `0 0 ${L.w} ${L.h}`);
     route.replaceChildren(desc);
     const g = el("g", {}, route);
@@ -165,13 +185,11 @@
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
 
   let timer;
-  let lastW = window.innerWidth;
   window.addEventListener("resize", () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
       if (titles.length) drawSea(titles);
-      if (Math.abs(window.innerWidth - lastW) > 40) drawRoute(false);
-      lastW = window.innerWidth;
+      if (current && pickLayout() !== current) drawRoute(false);
     }, 200);
   });
 })();
