@@ -3,6 +3,7 @@
   const hero = document.querySelector(".hero");
   if (!hero) return;
   const base = window.SITE_BASE || "";
+  const version = window.SITE_VERSION ? `?v=${window.SITE_VERSION}` : "";
   const NS = "http://www.w3.org/2000/svg";
   const sea = hero.querySelector(".hero-sea");
   const route = hero.querySelector(".hero-route");
@@ -174,7 +175,7 @@
   }
 
   let titles = [];
-  fetch(`${base}/assets/data/hero.json`)
+  fetch(`${base}/assets/data/hero.json${version}`)
     .then((r) => r.json())
     .then((data) => {
       titles = data.sea;

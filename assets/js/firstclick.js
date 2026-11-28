@@ -3,6 +3,7 @@
   const root = document.getElementById("fc");
   if (!root) return;
   const base = window.SITE_BASE || "";
+  const version = window.SITE_VERSION ? `?v=${window.SITE_VERSION}` : "";
   const lead = root.querySelector(".wp-lead");
   const result = root.querySelector(".fc-result");
 
@@ -124,7 +125,7 @@
     });
   }
 
-  fetch(base + root.dataset.src)
+  fetch(base + root.dataset.src + version)
     .then((r) => r.json())
     .then(init)
     .catch(() => { lead.textContent = "The page could not load. Reload to try again."; });
