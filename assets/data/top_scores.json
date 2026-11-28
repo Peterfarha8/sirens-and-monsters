@@ -1,0 +1,646 @@
+{
+ "sirens": [
+  {
+   "title": "Gardening",
+   "observed": 106,
+   "expected": 17.7,
+   "score": 5.34,
+   "low": 4.34,
+   "high": 6.44
+  },
+  {
+   "title": "Fresh water",
+   "observed": 119,
+   "expected": 20.7,
+   "score": 5.2,
+   "low": 4.27,
+   "high": 6.21
+  },
+  {
+   "title": "Drinking water",
+   "observed": 69,
+   "expected": 11.8,
+   "score": 4.96,
+   "low": 3.82,
+   "high": 6.22
+  },
+  {
+   "title": "Cinema of the United States",
+   "observed": 182,
+   "expected": 35.7,
+   "score": 4.82,
+   "low": 4.11,
+   "high": 5.57
+  },
+  {
+   "title": "Hymenoptera",
+   "observed": 61,
+   "expected": 10.7,
+   "score": 4.75,
+   "low": 3.6,
+   "high": 6.04
+  },
+  {
+   "title": "Popular culture",
+   "observed": 216,
+   "expected": 45.8,
+   "score": 4.52,
+   "low": 3.91,
+   "high": 5.16
+  },
+  {
+   "title": "Electronics",
+   "observed": 454,
+   "expected": 99.1,
+   "score": 4.49,
+   "low": 4.07,
+   "high": 4.93
+  },
+  {
+   "title": "Video",
+   "observed": 93,
+   "expected": 19.6,
+   "score": 4.31,
+   "low": 3.45,
+   "high": 5.25
+  },
+  {
+   "title": "Chemical element",
+   "observed": 753,
+   "expected": 177.4,
+   "score": 4.2,
+   "low": 3.89,
+   "high": 4.52
+  },
+  {
+   "title": "Yellowstone National Park",
+   "observed": 196,
+   "expected": 46.8,
+   "score": 4.01,
+   "low": 3.45,
+   "high": 4.62
+  },
+  {
+   "title": "Herbivore",
+   "observed": 211,
+   "expected": 51.5,
+   "score": 3.94,
+   "low": 3.41,
+   "high": 4.52
+  },
+  {
+   "title": "Musical instrument",
+   "observed": 133,
+   "expected": 33.7,
+   "score": 3.74,
+   "low": 3.1,
+   "high": 4.42
+  },
+  {
+   "title": "Bald Eagle",
+   "observed": 74,
+   "expected": 18.0,
+   "score": 3.71,
+   "low": 2.89,
+   "high": 4.63
+  },
+  {
+   "title": "Bird of prey",
+   "observed": 77,
+   "expected": 19.4,
+   "score": 3.62,
+   "low": 2.83,
+   "high": 4.49
+  },
+  {
+   "title": "South China Sea",
+   "observed": 49,
+   "expected": 11.9,
+   "score": 3.56,
+   "low": 2.61,
+   "high": 4.63
+  },
+  {
+   "title": "Continent",
+   "observed": 537,
+   "expected": 150.1,
+   "score": 3.53,
+   "low": 3.23,
+   "high": 3.85
+  },
+  {
+   "title": "Fiction",
+   "observed": 156,
+   "expected": 42.6,
+   "score": 3.51,
+   "low": 2.95,
+   "high": 4.1
+  },
+  {
+   "title": "Country",
+   "observed": 528,
+   "expected": 149.3,
+   "score": 3.49,
+   "low": 3.19,
+   "high": 3.81
+  },
+  {
+   "title": "Dark Ages",
+   "observed": 119,
+   "expected": 32.3,
+   "score": 3.49,
+   "low": 2.86,
+   "high": 4.16
+  },
+  {
+   "title": "Jupiter (mythology)",
+   "observed": 45,
+   "expected": 11.1,
+   "score": 3.48,
+   "low": 2.52,
+   "high": 4.58
+  },
+  {
+   "title": "Fossil fuel",
+   "observed": 153,
+   "expected": 42.1,
+   "score": 3.48,
+   "low": 2.93,
+   "high": 4.08
+  },
+  {
+   "title": "Roman mythology",
+   "observed": 108,
+   "expected": 29.2,
+   "score": 3.48,
+   "low": 2.83,
+   "high": 4.19
+  },
+  {
+   "title": "Drawing",
+   "observed": 75,
+   "expected": 19.9,
+   "score": 3.46,
+   "low": 2.69,
+   "high": 4.3
+  },
+  {
+   "title": "Garden",
+   "observed": 50,
+   "expected": 12.7,
+   "score": 3.45,
+   "low": 2.53,
+   "high": 4.47
+  },
+  {
+   "title": "Landform",
+   "observed": 63,
+   "expected": 16.5,
+   "score": 3.44,
+   "low": 2.61,
+   "high": 4.35
+  },
+  {
+   "title": "Physical science",
+   "observed": 94,
+   "expected": 25.5,
+   "score": 3.44,
+   "low": 2.75,
+   "high": 4.18
+  },
+  {
+   "title": "Henry IV of England",
+   "observed": 44,
+   "expected": 11.0,
+   "score": 3.42,
+   "low": 2.46,
+   "high": 4.5
+  },
+  {
+   "title": "Anatomy",
+   "observed": 114,
+   "expected": 31.9,
+   "score": 3.38,
+   "low": 2.76,
+   "high": 4.05
+  },
+  {
+   "title": "Life",
+   "observed": 510,
+   "expected": 150.6,
+   "score": 3.35,
+   "low": 3.05,
+   "high": 3.66
+  },
+  {
+   "title": "Health",
+   "observed": 111,
+   "expected": 31.4,
+   "score": 3.34,
+   "low": 2.72,
+   "high": 4.01
+  },
+  {
+   "title": "Applied mathematics",
+   "observed": 56,
+   "expected": 15.1,
+   "score": 3.31,
+   "low": 2.47,
+   "high": 4.24
+  },
+  {
+   "title": "Weed",
+   "observed": 40,
+   "expected": 10.4,
+   "score": 3.28,
+   "low": 2.32,
+   "high": 4.37
+  },
+  {
+   "title": "Apollo 11",
+   "observed": 211,
+   "expected": 63.0,
+   "score": 3.26,
+   "low": 2.81,
+   "high": 3.73
+  },
+  {
+   "title": "Sport",
+   "observed": 367,
+   "expected": 113.1,
+   "score": 3.19,
+   "low": 2.86,
+   "high": 3.54
+  },
+  {
+   "title": "Fine art",
+   "observed": 91,
+   "expected": 27.0,
+   "score": 3.17,
+   "low": 2.52,
+   "high": 3.87
+  },
+  {
+   "title": "Great Britain",
+   "observed": 826,
+   "expected": 260.2,
+   "score": 3.15,
+   "low": 2.93,
+   "high": 3.38
+  },
+  {
+   "title": "Electrical engineering",
+   "observed": 44,
+   "expected": 12.3,
+   "score": 3.14,
+   "low": 2.26,
+   "high": 4.14
+  },
+  {
+   "title": "Amazon Rainforest",
+   "observed": 58,
+   "expected": 16.7,
+   "score": 3.14,
+   "low": 2.36,
+   "high": 4.01
+  },
+  {
+   "title": "Hellenistic Greece",
+   "observed": 54,
+   "expected": 15.5,
+   "score": 3.13,
+   "low": 2.33,
+   "high": 4.03
+  },
+  {
+   "title": "Vegetable",
+   "observed": 156,
+   "expected": 48.8,
+   "score": 3.09,
+   "low": 2.6,
+   "high": 3.61
+  }
+ ],
+ "monsters": [
+  {
+   "title": "Redshift",
+   "observed": 1,
+   "expected": 35.8,
+   "score": 0.18,
+   "low": 0.07,
+   "high": 0.33
+  },
+  {
+   "title": "Bulgaria",
+   "observed": 7,
+   "expected": 62.2,
+   "score": 0.2,
+   "low": 0.1,
+   "high": 0.32
+  },
+  {
+   "title": "Armenia",
+   "observed": 6,
+   "expected": 53.2,
+   "score": 0.21,
+   "low": 0.1,
+   "high": 0.35
+  },
+  {
+   "title": "Technetium",
+   "observed": 1,
+   "expected": 23.9,
+   "score": 0.25,
+   "low": 0.09,
+   "high": 0.46
+  },
+  {
+   "title": "Birmingham",
+   "observed": 6,
+   "expected": 43.0,
+   "score": 0.25,
+   "low": 0.13,
+   "high": 0.42
+  },
+  {
+   "title": "Law",
+   "observed": 73,
+   "expected": 285.4,
+   "score": 0.27,
+   "low": 0.21,
+   "high": 0.34
+  },
+  {
+   "title": "Binomial nomenclature",
+   "observed": 7,
+   "expected": 42.8,
+   "score": 0.27,
+   "low": 0.14,
+   "high": 0.44
+  },
+  {
+   "title": "Windows Vista",
+   "observed": 11,
+   "expected": 54.4,
+   "score": 0.29,
+   "low": 0.16,
+   "high": 0.44
+  },
+  {
+   "title": "Helium",
+   "observed": 41,
+   "expected": 156.6,
+   "score": 0.29,
+   "low": 0.21,
+   "high": 0.38
+  },
+  {
+   "title": "Gottfried Leibniz",
+   "observed": 12,
+   "expected": 55.2,
+   "score": 0.3,
+   "low": 0.17,
+   "high": 0.46
+  },
+  {
+   "title": "Bertrand Russell",
+   "observed": 7,
+   "expected": 37.7,
+   "score": 0.3,
+   "low": 0.16,
+   "high": 0.49
+  },
+  {
+   "title": "Bahá'í Faith",
+   "observed": 1,
+   "expected": 17.6,
+   "score": 0.31,
+   "low": 0.12,
+   "high": 0.57
+  },
+  {
+   "title": "Carolus Linnaeus",
+   "observed": 33,
+   "expected": 118.8,
+   "score": 0.32,
+   "low": 0.22,
+   "high": 0.43
+  },
+  {
+   "title": "Palladium",
+   "observed": 0,
+   "expected": 13.8,
+   "score": 0.32,
+   "low": 0.11,
+   "high": 0.61
+  },
+  {
+   "title": "Niobium",
+   "observed": 1,
+   "expected": 16.8,
+   "score": 0.32,
+   "low": 0.12,
+   "high": 0.59
+  },
+  {
+   "title": "Franks",
+   "observed": 4,
+   "expected": 25.8,
+   "score": 0.32,
+   "low": 0.15,
+   "high": 0.55
+  },
+  {
+   "title": "Latvia",
+   "observed": 2,
+   "expected": 19.5,
+   "score": 0.33,
+   "low": 0.13,
+   "high": 0.59
+  },
+  {
+   "title": "Tony Blair",
+   "observed": 28,
+   "expected": 99.0,
+   "score": 0.33,
+   "low": 0.22,
+   "high": 0.45
+  },
+  {
+   "title": "Mozambique",
+   "observed": 11,
+   "expected": 45.8,
+   "score": 0.33,
+   "low": 0.19,
+   "high": 0.51
+  },
+  {
+   "title": "Croatia",
+   "observed": 6,
+   "expected": 30.9,
+   "score": 0.33,
+   "low": 0.17,
+   "high": 0.55
+  },
+  {
+   "title": "Celtic F.C.",
+   "observed": 0,
+   "expected": 12.4,
+   "score": 0.34,
+   "low": 0.12,
+   "high": 0.66
+  },
+  {
+   "title": "Lutetium",
+   "observed": 1,
+   "expected": 15.2,
+   "score": 0.34,
+   "low": 0.13,
+   "high": 0.64
+  },
+  {
+   "title": "Yttrium",
+   "observed": 5,
+   "expected": 26.6,
+   "score": 0.35,
+   "low": 0.17,
+   "high": 0.58
+  },
+  {
+   "title": "Wars of the Roses",
+   "observed": 10,
+   "expected": 40.6,
+   "score": 0.35,
+   "low": 0.19,
+   "high": 0.54
+  },
+  {
+   "title": "Hurricane Mitch",
+   "observed": 3,
+   "expected": 19.5,
+   "score": 0.36,
+   "low": 0.16,
+   "high": 0.64
+  },
+  {
+   "title": "Anne of Great Britain",
+   "observed": 7,
+   "expected": 30.4,
+   "score": 0.36,
+   "low": 0.19,
+   "high": 0.59
+  },
+  {
+   "title": "John Adams",
+   "observed": 4,
+   "expected": 22.0,
+   "score": 0.37,
+   "low": 0.17,
+   "high": 0.63
+  },
+  {
+   "title": "Sudan",
+   "observed": 55,
+   "expected": 160.2,
+   "score": 0.37,
+   "low": 0.28,
+   "high": 0.47
+  },
+  {
+   "title": "Silver",
+   "observed": 32,
+   "expected": 97.2,
+   "score": 0.37,
+   "low": 0.26,
+   "high": 0.5
+  },
+  {
+   "title": "List of countries by system of government",
+   "observed": 56,
+   "expected": 161.8,
+   "score": 0.37,
+   "low": 0.28,
+   "high": 0.47
+  },
+  {
+   "title": "Thorium",
+   "observed": 2,
+   "expected": 16.3,
+   "score": 0.37,
+   "low": 0.15,
+   "high": 0.67
+  },
+  {
+   "title": "Sydney",
+   "observed": 11,
+   "expected": 40.3,
+   "score": 0.37,
+   "low": 0.21,
+   "high": 0.57
+  },
+  {
+   "title": "Windows 2000",
+   "observed": 1,
+   "expected": 13.4,
+   "score": 0.37,
+   "low": 0.14,
+   "high": 0.69
+  },
+  {
+   "title": "OpenOffice.org",
+   "observed": 10,
+   "expected": 37.1,
+   "score": 0.38,
+   "low": 0.21,
+   "high": 0.59
+  },
+  {
+   "title": "William IV of the United Kingdom",
+   "observed": 0,
+   "expected": 10.5,
+   "score": 0.38,
+   "low": 0.13,
+   "high": 0.73
+  },
+  {
+   "title": "Thomas Jefferson",
+   "observed": 15,
+   "expected": 49.7,
+   "score": 0.38,
+   "low": 0.23,
+   "high": 0.57
+  },
+  {
+   "title": "Fluorine",
+   "observed": 2,
+   "expected": 15.6,
+   "score": 0.38,
+   "low": 0.16,
+   "high": 0.69
+  },
+  {
+   "title": "Xenon",
+   "observed": 2,
+   "expected": 15.5,
+   "score": 0.39,
+   "low": 0.16,
+   "high": 0.69
+  },
+  {
+   "title": "Orkney",
+   "observed": 0,
+   "expected": 10.2,
+   "score": 0.39,
+   "low": 0.14,
+   "high": 0.74
+  },
+  {
+   "title": "Superman",
+   "observed": 124,
+   "expected": 327.6,
+   "score": 0.39,
+   "low": 0.32,
+   "high": 0.46
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+title: Sirens and Monsters of Wikipedia
+description: >-
+  Thousands of people raced from one Wikipedia article to another using only links.
+  Some articles lured them off course. Others, the quickest way home, they sailed straight past.
+url: https://peterfarha8.github.io
+baseurl: /sirens-and-monsters
+lang: en
+exclude:
+  - README.md
+  - NOTES.md
