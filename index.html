@@ -43,10 +43,14 @@ title: Sirens and Monsters of Wikipedia
     <p class="ib-note">Counted only when clicking it did not bring the player closer to the target.</p>
   </aside>
   <p>Computer science is a siren. Being popular is not suspicious in itself: it sounds related to Telephone, many articles link to it, and it sits in the running text. A siren is an article clicked far more often than all of that predicts, in the moments when the click costs the player.</p>
-  <p>The strongest siren is Gardening. In the situations where clicking it did not help, a model of sensible clicking expected 17.7 clicks; players made 106, six times as many. Fresh water, Drinking water, Cinema of the United States, Hymenoptera and Popular culture come next: broad, familiar subjects that seem to promise a way out.</p>
-  <figure class="figure planned">
-    <div class="frame">Next draft: the 40 strongest sirens, each with its 90% interval. Hover an article to see where players met it.</div>
-    <figcaption>Siren score: clicks made divided by clicks expected, when the click was costly. 1 means as expected.</figcaption>
+  <p>The strongest siren is Gardening. In the situations where clicking it did not help, a model of sensible clicking expected 17.7 clicks; players made 106, six times as many. Many came from Plant and Soil, from players heading for articles like Basil or Weed: a step that feels right and goes nowhere. Fresh water, Drinking water, Cinema of the United States, Hymenoptera and Popular culture come next, broad and familiar subjects that seem to promise a way out.</p>
+  <figure class="figure" data-fig="ranked" data-kind="sirens" data-src="/assets/data/ranked.json">
+    <div class="fig-head">
+      <p class="fig-title">The strongest sirens</p>
+      <p class="fig-sub">Clicks made for every click the model expected, counted when clicking the article brought the player no closer. Dots are the scores, lines their 90% intervals, on a log scale. Hover or tap an article to see where players met it.</p>
+    </div>
+    <div class="fig-body"></div>
+    <figcaption>Ranked among the articles expected to get at least 10 such clicks. Games of the four famous puzzles are left out.</figcaption>
   </figure>
 
   <h2 id="monsters">Monsters</h2>
@@ -61,40 +65,60 @@ title: Sirens and Monsters of Wikipedia
     </table>
     <p class="ib-note">Counted only when clicking it was one step closer to the target.</p>
   </aside>
-  <p>Monsters are the reverse: articles players pass over even when clicking them is the best possible move. Redshift tops the list, followed by Bulgaria and Armenia. When Armenia was one click closer to the target, the model expected 53.2 clicks. It got 6, about a ninth.</p>
+  <p>Monsters are the reverse: articles players pass over even when clicking them is the best possible move. Redshift tops the list. It was the best move 353 times and was clicked once; players most often went to Galaxy, Earth or Star instead. Bulgaria and Armenia follow. When Armenia was one click closer to the target, the model expected 53.2 clicks. It got 6, about a ninth.</p>
   <p>Small countries and chemical elements fill the rest of the list. Where the sirens are broad ideas, the monsters are specific places and things, the kind of article that looks like a dead end even when it is the door.</p>
-  <figure class="figure planned">
-    <div class="frame">Next draft: the 40 strongest monsters, and the pages where players passed them by.</div>
-    <figcaption>Monster score: clicks made divided by clicks expected, when the click was optimal. Below 1 means avoided.</figcaption>
+  <figure class="figure" data-fig="ranked" data-kind="monsters" data-src="/assets/data/ranked.json">
+    <div class="fig-head">
+      <p class="fig-title">The strongest monsters</p>
+      <p class="fig-sub">Clicks made for every click the model expected, counted when the article was one click closer to the target. 1/4 means a quarter of the expected clicks. Hover or tap an article to see where players passed it by.</p>
+    </div>
+    <div class="fig-body"></div>
+    <figcaption>Ranked among the articles expected to get at least 10 such clicks. Games of the four famous puzzles are left out.</figcaption>
   </figure>
 
   <h2 id="measure">How do you measure temptation?</h2>
   <p>To call a click too popular, you first need to know what a sensible click looks like. A choice model (a conditional logit) learns from 331,648 clicks how strongly players favour links that bring them closer, links whose text resembles the target, links high on the page or in the running text, and links to popular articles. It then gives every link on every page a probability of being clicked.</p>
   <p>Adding up an article's probabilities over every time it was on offer gives its expected clicks. The ratio of the clicks it really got to that number is its temptation. Rarely offered articles have noisy ratios, so we pull them towards the average article and keep a 90% interval around each score.</p>
-  <figure class="figure planned">
-    <div class="frame">Next draft: clicks made against clicks expected for all 4,604 articles, sirens and monsters labelled.</div>
-    <figcaption>Each dot is an article. On the diagonal, players click it exactly as often as the model expects.</figcaption>
+  <figure class="figure" data-fig="scatter" data-src="/assets/data/scatter.json">
+    <div class="fig-head">
+      <p class="fig-title">Clicks made against clicks expected</p>
+      <p class="fig-sub">Each dot is an article, both axes on a log scale. On the diagonal, players click it exactly as often as the model expects. The strongest sirens sit far above it when the click leads nowhere, the strongest monsters far below it when the click is the best move.</p>
+    </div>
+    <div class="fig-body"></div>
+    <figcaption>An article appears in a panel only if it was offered at least once in that situation. Hover a dot for its numbers.</figcaption>
   </figure>
 
   <h2 id="real">Are they real?</h2>
-  <p>A siren could be fake. The link might just stand out on the page, the model might miss part of what makes it useful, or a handful of puzzles played thousands of times might weigh too much. We checked each one. The rankings hold when the model also learns the page layout, when it gets a deeper measure of meaning or the number of shortest routes from each link, and when the four famous puzzles are added back: every time, the rank correlation with the main scores stays between 0.95 and 0.99. And two halves of the data that share no target agree on the scores, with a reliability of 0.89 for sirens and 0.81 for monsters.</p>
-  <figure class="figure planned">
-    <div class="frame">Next draft: how far the top sirens and monsters move under each check.</div>
-    <figcaption>Each check refits the choice model and recomputes every score.</figcaption>
+  <p>A siren could be fake. The link might just stand out on the page, the model might miss part of what makes it useful, or a handful of puzzles played thousands of times might weigh too much. We checked each one. The model already knows where each link sits on the page. The rankings hold when it also gets a deeper measure of meaning, when it counts the shortest routes or the ways forward from each link, and when the four famous puzzles are added back: every time, the rank correlation with the main scores stays at 0.95 or higher. And two halves of the data that share no target agree on the scores, with a reliability of 0.89 for sirens and 0.81 for monsters.</p>
+  <figure class="figure" data-fig="checks" data-src="/assets/data/checks.json">
+    <div class="fig-head">
+      <p class="fig-title">The scores barely move</p>
+      <p class="fig-sub">Rank correlation between the main scores and the scores after each check. 1 means the exact same order.</p>
+    </div>
+    <div class="fig-body"></div>
+    <figcaption>Each check refits the choice model and recomputes every score. The last row splits the targets into two halves and scores the articles on each half separately.</figcaption>
   </figure>
 
   <h2 id="why">What makes a siren?</h2>
-  <p>Films, television and games pull: articles about them get 1.76 times the clicks the model expects when the click is costly. Countries get about half, chemical elements barely a quarter. Longer articles are clicked less, by about a sixth for every doubling of length, and the tone of the text makes no difference.</p>
-  <figure class="figure planned">
-    <div class="frame">Next draft: the pull of each kind of article, with intervals, for sirens and monsters.</div>
-    <figcaption>Multipliers from a count model of clicks made against clicks expected.</figcaption>
+  <p>Films, television and games pull: articles about them get 1.76 times the clicks the model expects when the click is costly. Countries get about half, chemical elements barely a quarter. Longer articles are clicked less, by about a sixth for every doubling of length, and the tone of the text makes no difference. The same pulls work, more weakly, when the click is the best move: films still attract and chemical elements are still avoided, which fits the many elements and countries among the monsters.</p>
+  <figure class="figure" data-fig="pull" data-src="/assets/data/rq2.json">
+    <div class="fig-head">
+      <p class="fig-title">What pulls clicks</p>
+      <p class="fig-sub">Clicks made for every click expected, compared with all other articles, with 95% intervals. ×2 means twice as many clicks, ×1/2 half as many.</p>
+    </div>
+    <div class="fig-body"></div>
+    <figcaption>Multipliers from a negative binomial model of clicks made against clicks expected, with every kind of article and the length of the text in the same model.</figcaption>
   </figure>
 
   <h2 id="cost">What does giving in cost?</h2>
-  <p>A costly click is a real setback. Players who make one give up 15 percentage points more often than players who, on the same page and with the same target, took an optimal step. But a siren is no worse than another costly link. Compared with players who made an equally costly click on the same page, those who followed a siren gave up slightly less often: 2.2 points less, outside the four famous puzzles. Sirens cost you a click, not the game. Broad hubs make poor shortcuts and decent places to regroup.</p>
-  <figure class="figure planned">
-    <div class="frame">Next draft: how often players give up after an optimal click, a siren, and another costly click.</div>
-    <figcaption>Clicks compared on the same page, with the same target and the same change in distance. 95% intervals from players.</figcaption>
+  <p>A costly click is a real setback. Players who make one give up 15 percentage points more often than players who, on the same page and with the same target, took an optimal step. But a siren is no worse than another costly link. Compared with players who made an equally costly click on the same page, those who followed a siren gave up slightly less often: 2.2 points less, outside the four famous puzzles, and 12 points less in them. Sirens cost you a click, not the game. Broad hubs make poor shortcuts and decent places to regroup.</p>
+  <figure class="figure" data-fig="giveUp" data-src="/assets/data/rq3.json">
+    <div class="fig-head">
+      <p class="fig-title">Who gives up</p>
+      <p class="fig-sub">Share of games abandoned after the click, comparing clicks made on the same page, towards the same target.</p>
+    </div>
+    <div class="fig-body"></div>
+    <figcaption>Siren clicks are compared with costly clicks that change the distance to the target by the same amount. 95% intervals from resampling players.</figcaption>
   </figure>
 
   <h2 id="course">Charting a course</h2>
