@@ -150,6 +150,21 @@
   }
 
   // ======================================================== 1-2. ranked lists
+  const articleLines = (r, kind) => (kind === "sirens" ? [
+    { lead: true, strong: `${ratio(r.score)} times`, text: " the clicks expected" },
+    { head: true, text: r.title },
+    { text: `${clicks(r.observed)} made, ${num(r.expected, 1)} expected, when the click led nowhere` },
+    { text: `90% interval: ${ratio(r.low)} to ${ratio(r.high)}` },
+    r.pages.length && { text: `Clicked most from ${counted(r.pages)}, on the way to ${and(r.targets.map(p => p[0]))}` },
+  ] : [
+    { lead: true, strong: `${ratio(r.score)} times`, text: " the clicks expected" },
+    { head: true, text: r.title },
+    { text: `${clicks(r.observed)} made, ${num(r.expected, 1)} expected, in ${num(r.offered)} chances where it was the best move` },
+    { text: `90% interval: ${ratio(r.low)} to ${ratio(r.high)}` },
+    r.pages.length && { text: `Passed by most on ${counted(r.pages)}` },
+    r.instead.length && { text: `Players most often went to ${and(r.instead.map(p => p[0])).replace(/ and ([^,]*)$/, " or $1")} instead` },
+  ]).filter(Boolean);
+
   function ranked(fig, data) {
     const kind = fig.dataset.kind;
     const rows = data[kind];
@@ -160,20 +175,7 @@
     const ticks = powersOfTwo(lo, hi);
     const d0 = ticks[0], d1 = ticks[ticks.length - 1];
 
-    const lines = r => (kind === "sirens" ? [
-      { lead: true, strong: `${ratio(r.score)} times`, text: " the clicks expected" },
-      { head: true, text: r.title },
-      { text: `${clicks(r.observed)} made, ${num(r.expected, 1)} expected, when the click led nowhere` },
-      { text: `90% interval: ${ratio(r.low)} to ${ratio(r.high)}` },
-      r.pages.length && { text: `Clicked most from ${counted(r.pages)}, on the way to ${and(r.targets.map(p => p[0]))}` },
-    ] : [
-      { lead: true, strong: `${ratio(r.score)} times`, text: " the clicks expected" },
-      { head: true, text: r.title },
-      { text: `${clicks(r.observed)} made, ${num(r.expected, 1)} expected, in ${num(r.offered)} chances where it was the best move` },
-      { text: `90% interval: ${ratio(r.low)} to ${ratio(r.high)}` },
-      r.pages.length && { text: `Passed by most on ${counted(r.pages)}` },
-      r.instead.length && { text: `Players most often went to ${and(r.instead.map(p => p[0])).replace(/ and ([^,]*)$/, " or $1")} instead` },
-    ]).filter(Boolean);
+    const lines = r => articleLines(r, kind);
 
     function draw(width) {
       const narrow = width < 560;
@@ -526,8 +528,25 @@
       })]));
   }
 
+  // ======================================================== the closing chart
+  function navbox(fig, data) {
+    for (const list of fig.querySelectorAll(".nb-list")) {
+      const kind = list.dataset.kind;
+      const rows = data[kind].slice(0, 10);
+      rows.forEach((r, i) => {
+        const cell = html("span", { class: "nb-cell" }, list);
+        const item = html("span", { class: "nb-item", role: "button", "aria-label": `${r.title}: ${ratio(r.score)} times the clicks expected` }, cell, r.title);
+        hoverable(item, () => articleLines(r, kind));
+        if (i < rows.length - 1) {
+          html("span", { class: "nb-sep", "aria-hidden": "true" }, cell, " /");
+          list.appendChild(document.createTextNode(" "));
+        }
+      });
+    }
+  }
+
   // ======================================================== boot
-  const DRAW = { ranked, scatter, checks, pull, giveUp };
+  const DRAW = { ranked, scatter, checks, pull, giveUp, navbox };
   const cache = {};
   const load = src => (cache[src] = cache[src] || fetch(base + src + version).then(r => r.json()));
   async function boot() {
@@ -537,7 +556,7 @@
       const fn = DRAW[fig.dataset.fig];
       if (!fn) continue;
       load(fig.dataset.src).then(d => fn(fig, d)).catch(err => {
-        fig.querySelector(".fig-body").textContent = "This figure could not be loaded.";
+        (fig.querySelector(".fig-body") || fig).textContent = "This figure could not be loaded.";
         console.error(err);
       });
     }

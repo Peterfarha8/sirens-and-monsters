@@ -258,6 +258,45 @@ a:hover { text-decoration: underline; }
 .fig-tip svg { margin-right: 0.35rem; vertical-align: middle; }
 .fig-tip strong { font-weight: 700; font-variant-numeric: lining-nums; }
 
+/* The closing chart, in the style of a Wikipedia navigation box */
+.navbox {
+  clear: both;
+  max-width: calc(var(--measure) + var(--gutter) + var(--margin));
+  margin: 2.6rem 0 1rem;
+  border: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+.nb-title { padding: 0.35rem 0.9rem; background: #EAECF0; text-align: center; font-weight: 700; }
+.nb-row { display: grid; grid-template-columns: 12rem 1fr; border-top: 2px solid var(--paper); }
+.nb-group { padding: 0.5rem 0.9rem; text-align: right; line-height: 1.35; }
+.nb-group strong { display: block; font-weight: 700; }
+.nb-group span { display: block; margin-top: 0.15rem; font-size: 0.83rem; color: var(--ink-2); }
+.nb-row.siren .nb-group { background: #FBEEF3; }
+.nb-row.monster .nb-group { background: #E7F6F5; }
+.nb-list { min-height: 0; padding: 0.45rem 0.9rem; background: var(--paper); }
+.nb-cell { white-space: nowrap; }
+.nb-item { cursor: help; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.nb-row.siren .nb-item { text-decoration-color: var(--siren); }
+.nb-row.monster .nb-item { text-decoration-color: #20A4A0; }
+.nb-item:hover, .nb-item:focus-visible { background: var(--panel); outline: none; }
+.nb-item:focus-visible { box-shadow: 0 0 0 2px var(--link); }
+.nb-sep { color: var(--rule); }
+.navbox .nb-foot {
+  max-width: none;
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+  border-top: 1px solid #EAECF0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+@media (max-width: 640px) {
+  .nb-row { grid-template-columns: 1fr; }
+  .nb-group { text-align: left; }
+}
+
 .figure.planned .frame {
   display: grid;
   place-items: center;
