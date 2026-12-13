@@ -55,6 +55,30 @@
     return { text: `${t.trimEnd()}…`, size: s };
   }
 
+  // a label that does not fit on one line at a readable size goes on two (each line fitted on its own)
+  function fitLines(text, maxWidth, size = 13) {
+    const one = fitText(text, maxWidth, size);
+    if (!one.text.endsWith("…") && one.size >= 12) return { lines: [one.text], size: one.size };
+    const words = text.split(" ");
+    let best = null;
+    for (let k = 1; k < words.length; k++) {
+      const a = words.slice(0, k).join(" "), b = words.slice(k).join(" ");
+      const w = Math.max(textWidth(a, 12), textWidth(b, 12));
+      if (!best || w < best.w) best = { a, b, w };
+    }
+    if (best && best.w <= maxWidth) return { lines: [best.a, best.b], size: 12 };
+    return { lines: [one.text], size: one.size };
+  }
+  function multiLabel(parent, x, y, fit, opts = {}) {
+    if (fit.lines.length === 1) return label(parent, x, y, fit.lines[0], { ...opts, size: fit.size });
+    const t = label(parent, x, y - 6.5, "", { ...opts, size: fit.size });
+    fit.lines.forEach((line, i) => {
+      const span = svg("tspan", { x, dy: i === 0 ? 0 : 13 }, t);
+      span.textContent = line;
+    });
+    return t;
+  }
+
   // ---------- scales and ticks
   const linear = (d0, d1, r0, r1) => v => r0 + ((v - d0) / (d1 - d0)) * (r1 - r0);
   const logScale = (d0, d1, r0, r1) => v => r0 + ((Math.log(v) - Math.log(d0)) / (Math.log(d1) - Math.log(d0))) * (r1 - r0);
@@ -347,15 +371,18 @@
   // spec: rows [{label, values: {series: {v, lo?, hi?}}, tip}] or {group}; series [{key, label, color}]
   function dotRows(fig, spec) {
     const body = fig.querySelector(".fig-body");
-    legend(fig, spec.series);
+    if (!spec.noLegend) legend(fig, spec.series);
     const [d0, d1] = spec.domain;
     function draw(width) {
       const narrow = width < 560;
       const rowH = spec.series.length > 1 ? 34 : 26, groupH = 30, top = 26;
       const labelMax = Math.min(narrow ? width * 0.42 : 300, Math.max(...spec.rows.map(r => textWidth(r.label || "", 13))) + 4);
       const x0 = labelMax + 14, x1 = width - 22;
+      // a row whose label takes two lines is 12 px taller, so the lines of neighbouring rows never mingle
+      const fits = spec.rows.map(r => (r.group ? null : fitLines(r.label, labelMax)));
+      const heightOf = (r, k) => (r.group ? groupH : rowH + (fits[k].lines.length > 1 ? 12 : 0));
       let h = top;
-      for (const r of spec.rows) h += r.group ? groupH : rowH;
+      spec.rows.forEach((r, k) => { h += heightOf(r, k); });
       const s = newSvg(body, width, h + 8, fig.querySelector(".fig-title").textContent);
       const x = (spec.log ? logScale : linear)(d0, d1, x0, x1);
       for (const t of spec.ticks) {
@@ -363,17 +390,16 @@
         label(s, x(t), top - 12, spec.tickFormat(t), { anchor: "middle", fill: C.ink2, size: 12 });
       }
       let y = top;
-      for (const r of spec.rows) {
+      spec.rows.forEach((r, k) => {
         if (r.group) {
           label(s, 0, y + groupH - 10, r.group, { weight: 700, size: 13 });
           y += groupH;
-          continue;
+          return;
         }
-        const cy = y + rowH / 2;
+        const rh = heightOf(r, k), cy = y + rh / 2;
         const row = svg("g", { role: "group", "aria-label": r.aria }, s);
-        const band = svg("rect", { x: 0, y, width, height: rowH, fill: "transparent" }, row);
-        const fit = fitText(r.label, labelMax);
-        label(row, labelMax, cy, fit.text, { anchor: "end", size: fit.size, baseline: "central" });
+        const band = svg("rect", { x: 0, y, width, height: rh, fill: "transparent" }, row);
+        multiLabel(row, labelMax, cy, fits[k], { anchor: "end", baseline: "central" });
         spec.series.forEach((se, k) => {
           const v = r.values[se.key];
           if (!v) return;
@@ -383,8 +409,8 @@
           svg("circle", { cx: x(v.v), cy: cy + dy, r: 4.5, fill: se.color, stroke: C.paper, "stroke-width": 2 }, row);
         });
         hoverable(row, () => r.tip, () => band.setAttribute("fill", C.band), () => band.setAttribute("fill", "transparent"));
-        y += rowH;
-      }
+        y += rh;
+      });
     }
     responsive(body, draw);
     tableView(fig, spec.table.columns, spec.table.rows);
@@ -528,6 +554,272 @@
       })]));
   }
 
+  // ======================================================== where the next click goes
+  function quality(fig, d) {
+    const body = fig.querySelector(".fig-body");
+    const parts = [["closer", "One step closer", C.optimal], ["same", "As far as before", C.costly],
+                   ["farther", "Further away", C.ink2]];
+    legend(fig, parts.map(([, lab, color]) => ({ label: lab, color })));
+    const away = n => `${n} click${n === 1 ? "" : "s"} away`;
+    const rows = [{ label: "All clicks", ...d.overall }, ...d.by_distance.map(r => ({ label: away(r.du), ...r }))];
+    const tipFor = r => [
+      { lead: true, strong: pct(r.closer), text: " of the clicks got closer" },
+      { head: true, text: r.label === "All clicks" ? `All ${num(r.clicks)} clicks` : `${num(r.clicks)} clicks with the target ${away(r.du)}` },
+      ...parts.map(([k, lab, color]) => ({ key: color, text: `${pct(r[k])} ${lab.toLowerCase()}` })),
+    ];
+    function draw(width) {
+      const labelMax = Math.max(...rows.map(r => textWidth(r.label))) + 4;
+      const x0 = labelMax + 14, x1 = width - 4, rowH = 34, barH = 22, top = 6;
+      const h = top + rows.length * rowH + (rows.length > 1 ? 10 : 0);
+      const s = newSvg(body, width, h, fig.querySelector(".fig-title").textContent);
+      const x = linear(0, 1, x0, x1);
+      rows.forEach((r, i) => {
+        const y = top + i * rowH + (i > 0 ? 10 : 0);
+        const cy = y + rowH / 2;
+        const row = svg("g", { role: "group", "aria-label":
+          `${r.label}: ${pct(r.closer)} closer, ${pct(r.same)} as far, ${pct(r.farther)} further` }, s);
+        const band = svg("rect", { x: 0, y, width, height: rowH, fill: "transparent" }, row);
+        label(row, labelMax, cy, r.label, { anchor: "end", baseline: "central", weight: i === 0 ? 700 : null });
+        let acc = 0;
+        for (const [k, , color] of parts) {
+          const a = x(acc), b = x(acc + r[k]);
+          const w = Math.max(0, b - a - (k === "farther" ? 0 : 2));
+          svg("rect", { x: a, y: cy - barH / 2, width: w, height: barH, fill: color }, row);
+          // white on blue and dark grey, ink on the light grey: every label keeps a contrast of 4.5 or more
+          if (w > 38) label(row, a + 7, cy, pct(r[k]), { fill: k === "same" ? C.ink : C.paper, size: 12.5,
+                                                         baseline: "central", weight: 700 });
+          acc += r[k];
+        }
+        hoverable(row, () => tipFor(r), () => band.setAttribute("fill", C.band), () => band.setAttribute("fill", "transparent"));
+      });
+    }
+    responsive(body, draw);
+    tableView(fig, [{ label: "" }, { label: "Clicks", num: true }, ...parts.map(([, lab]) => ({ label: lab, num: true }))],
+      rows.map(r => [r.label, num(r.clicks), ...parts.map(([k]) => `${num(100 * r[k], 1)}%`)]));
+  }
+
+  // ======================================================== what a sensible click looks like
+  function odds(fig, d) {
+    const LN2 = Math.log(2);
+    const ROWS = [
+      { group: "Where it leads" },
+      ["closer", "One step closer"], ["farther", "One step further"],
+      { group: "What it says" },
+      ["similarity", "Text more like the target's", 1, "for one standard deviation more similarity"],
+      { group: "Where it sits" },
+      ["position", "At the bottom of the page, not the top"],
+      ["block_list", "In a list"], ["block_infobox", "In the infobox"], ["block_table", "In a table"],
+      ["block_caption", "In an image caption"], ["block_navbox", "In a navigation box"],
+      ["log_crowd", "Among twice as many similar links", LN2, "per doubling of the similar links around it"],
+      { group: "How often it appears" },
+      ["log_links", "Linked twice as often on the page", LN2, "per doubling of the links to it on the page"],
+      ["log_mentions", "Named twice as often in the text", LN2, "per doubling of its mentions in the text"],
+      { group: "The article itself" },
+      ["log_indegree", "More popular", 1, "for one standard deviation more incoming links (log)"],
+      ["visited", "Already visited in this game"],
+    ];
+    const where = { block_list: "a list", block_infobox: "the infobox", block_table: "a table", block_caption: "an image caption",
+                    block_navbox: "a navigation box" };
+    const value = (f, scale = 1) => {
+      const c = d.coef[f];
+      return { v: Math.exp(scale * c.coef), lo: Math.exp(scale * (c.coef - 1.96 * c.se)), hi: Math.exp(scale * (c.coef + 1.96 * c.se)) };
+    };
+    const times = v => `×${v >= 1 ? num(v, 2) : num(v, 2)}`;
+    const rows = ROWS.map(r => {
+      if (!Array.isArray(r)) return r;
+      const [f, lab, scale, unit] = r;
+      const v = value(f, scale);
+      const against = where[f] ? "than in the running text" : f === "closer" || f === "farther" ? "than a link that leaves the player as far away"
+        : f === "position" ? "than at the very top" : unit ? unit : f === "visited" ? "than an article not seen yet" : "";
+      return {
+        label: lab, aria: `${lab}: odds ${times(v.v)}`, values: { odds: v },
+        tip: [
+          { lead: true, strong: `${times(v.v)} the odds`, text: "" },
+          { head: true, text: lab },
+          { text: against ? `${against[0].toUpperCase()}${against.slice(1)}` : "" },
+          { text: `95% interval: ${times(v.lo)} to ${times(v.hi)}` },
+        ].filter(l => l.text !== "" || l.lead),
+      };
+    });
+    dotRows(fig, {
+      series: [{ key: "odds", label: "Odds ratio", color: C.optimal }], noLegend: true, rows, log: true,
+      domain: [0.2, 4], ticks: [0.25, 0.5, 1, 2, 4], ref: 1, tickFormat: v => `×${fraction(v)}`,
+      table: {
+        columns: [{ label: "" }, { label: "Odds ratio", num: true }, { label: "95% interval", num: true }],
+        rows: rows.map(r => (r.group ? r : [r.label, times(r.values.odds.v), `${times(r.values.odds.lo)} to ${times(r.values.odds.hi)}`])),
+      },
+    });
+  }
+
+  // ======================================================== every category that stands out
+  function scan(fig, d) {
+    const NAMES = {
+      European_Geography: "European geography", African_Geography: "African geography", Geography_of_Asia: "Asian geography",
+      Geography_of_the_Middle_East: "Middle Eastern geography", Geography_of_Great_Britain: "British geography",
+      Central_and_South_American_Geography: "Central and South American geography",
+      North_American_Geography: "North American geography", General_Geography: "General geography",
+      Musical_genres_styles_eras_and_events: "Musical genres and styles", Political_People: "Political figures",
+      USA_Presidents: "US presidents", Monarchs_of_Great_Britain: "British monarchs", General_history: "General history",
+      British_History: "British history",
+    };
+    const pretty = c => {
+      const last = c.split(".").pop();
+      return NAMES[last] || last.replace(/_/g, " ").replace(/^./, m => m.toUpperCase());
+    };
+    const path = c => c.replace(/^subject\./, "").split(".").map(p => p.replace(/_/g, " ")).join(", ");
+    const monsters = new Map(d.monster_all.map(r => [r.category, r]));
+    const row = r => {
+      const m = monsters.get(r.category);
+      return {
+        label: pretty(r.category), aria: `${pretty(r.category)}: multiplier ${num(r.multiplier, 2)}`,
+        values: { siren: { v: r.multiplier, lo: r.low, hi: r.high } },
+        tip: [
+          { lead: true, strong: `×${num(r.multiplier, 2)}`, text: " the clicks expected when the click led nowhere" },
+          { head: true, text: `${path(r.category)} (${num(r.articles)} articles)` },
+          { text: `95% interval: ×${num(r.low, 2)} to ×${num(r.high, 2)}` },
+          ...(m ? [{ text: `When it was the best move: ×${num(m.multiplier, 2)}${m.p_holm < 0.05 ? "" : ", not distinguishable from 1"}` }] : []),
+        ],
+      };
+    };
+    const up = d.siren.filter(r => r.multiplier > 1).sort((a, b) => b.multiplier - a.multiplier);
+    const down = d.siren.filter(r => r.multiplier < 1).sort((a, b) => a.multiplier - b.multiplier);
+    const rows = [{ group: `More clicks than expected (${up.length})` }, ...up.map(row),
+                  { group: `Fewer clicks than expected (${down.length})` }, ...down.map(row)];
+    const lo = Math.min(...d.siren.map(r => r.low)), hi = Math.max(...d.siren.map(r => r.high));
+    const ticks = powersOfTwo(Math.min(lo, 0.5), Math.max(hi, 2));
+    dotRows(fig, {
+      series: [{ key: "siren", label: "Multiplier", color: C.siren }], noLegend: true, rows, log: true,
+      domain: [ticks[0], ticks[ticks.length - 1]], ticks, ref: 1, tickFormat: v => `×${fraction(v)}`,
+      table: {
+        columns: [{ label: "Category" }, { label: "Articles", num: true }, { label: "Multiplier", num: true },
+                  { label: "95% interval", num: true }],
+        rows: rows.map(r => (r.group ? r : (() => {
+          const x = d.siren.find(q => pretty(q.category) === r.label);
+          return [path(x.category), num(x.articles), `×${num(x.multiplier, 2)}`, `×${num(x.low, 2)} to ×${num(x.high, 2)}`];
+        })())),
+      },
+    });
+  }
+
+  // ======================================================== four puzzles
+  function puzzles(fig, data) {
+    const body = fig.querySelector(".fig-body");
+    const KIND = { closer: ["One step closer", C.optimal], siren: ["A siren", C.siren], other: ["Another link", C.costly] };
+    legend(fig, Object.values(KIND).map(([lab, color]) => ({ label: lab, color })));
+    const kindOf = l => (l.kind === "closer" ? "closer" : l.siren ? "siren" : "other");
+    const signed = v => `${v > 0 ? "+" : "−"}${num(Math.abs(v) * 100, 1)}`;
+    function panel(s, p, ox, oy, w) {
+      const g = svg("g", {}, s);
+      label(g, ox, oy + 16, `${p.source} to ${p.target}`, { weight: 700, size: 14 });
+      label(g, ox, oy + 36, `${num(p.games)} games, ${pct(p.finished)} finished, shortest route ${p.shortest} clicks`,
+            { fill: C.ink2, size: 12.5 });
+      const labelMax = Math.min(w * 0.42, Math.max(...p.first.map(l => textWidth(l.title, 13))) + 4);
+      const valueW = 92, x0 = ox + labelMax + 10, x1 = ox + w - valueW;
+      const maxShare = Math.max(...p.first.map(l => l.share));
+      const x = linear(0, maxShare, x0, x1);
+      const rowH = 26, top = oy + 50;
+      label(g, ox + w, top - 4, "gave up", { anchor: "end", fill: C.ink2, size: 11.5 });
+      p.first.forEach((l, i) => {
+        const cy = top + i * rowH + rowH / 2;
+        const [kindLabel, color] = KIND[kindOf(l)];
+        const row = svg("g", { role: "group", "aria-label": `${l.title}: ${pct(l.share)} of first clicks, ${pct(l.gave_up)} gave up` }, g);
+        const band = svg("rect", { x: ox, y: cy - rowH / 2, width: w, height: rowH, fill: "transparent" }, row);
+        const fit = fitText(l.title, labelMax, 13);
+        label(row, ox + labelMax, cy, fit.text, { anchor: "end", size: fit.size, baseline: "central" });
+        svg("rect", { x: x0, y: cy - 8, width: Math.max(2, x(l.share) - x0), height: 16, fill: color }, row);
+        label(row, x(l.share) + 6, cy, pct(l.share), { fill: C.ink, size: 12.5, baseline: "central" });
+        label(row, ox + w, cy, pct(l.gave_up), { anchor: "end", fill: C.ink, size: 12.5, baseline: "central" });
+        hoverable(row, () => [
+          { lead: true, strong: pct(l.share), text: ` of the first clicks (${num(l.games)} games)` },
+          { head: true, text: l.title },
+          { key: color, text: l.kind === "closer" ? "One step closer to the target" : `${kindLabel}: ${l.kind === "same" ? "leaves the player as far away" : "takes the player further"}` },
+          { text: `${pct(l.gave_up)} of these players gave up` },
+        ], () => band.setAttribute("fill", C.band), () => band.setAttribute("fill", "transparent"));
+      });
+      const e = p.effect;
+      const fy = top + p.first.length * rowH + 20;
+      const foot = label(g, ox, fy, "", { size: 12.5, fill: C.ink2 });
+      foot.textContent = e
+        ? `After a siren: ${signed(e.estimate)} points of giving up (95%: ${signed(e.ci_low)} to ${signed(e.ci_high)})`
+        : "Too few siren clicks to compare";
+      return fy + 8 - oy;
+    }
+    function draw(width) {
+      const two = width >= 700;
+      const gap = 36, w = two ? Math.floor((width - gap) / 2) : width;
+      const heights = data.map(p => 50 + p.first.length * 26 + 28);
+      const rowsOf = two ? [[0, 1], [2, 3]] : data.map((_, i) => [i]);
+      let total = 0;
+      const tops = [];
+      for (const r of rowsOf) { tops.push(total); total += Math.max(...r.map(i => heights[i])) + 26; }
+      const s = newSvg(body, width, total, fig.querySelector(".fig-title").textContent);
+      rowsOf.forEach((r, k) => r.forEach((i, j) => panel(s, data[i], j * (w + gap), tops[k], w)));
+    }
+    responsive(body, draw);
+    tableView(fig, [{ label: "First click" }, { label: "Share", num: true }, { label: "Games", num: true },
+                    { label: "Gave up", num: true }],
+      data.flatMap(p => [{ group: `${p.source} to ${p.target}` },
+                         ...p.first.map(l => [`${l.title}${l.siren ? " (siren)" : ""}`, pct(l.share), num(l.games), pct(l.gave_up)])]));
+  }
+
+  // ======================================================== sirens are rarely hubs
+  function hubs(fig, d) {
+    const body = fig.querySelector(".fig-body");
+    legend(fig, [{ label: "The 40 strongest sirens", color: C.siren }, { label: "The 40 strongest monsters", color: C.monster },
+                 { label: "Every article", color: C.context, r: 3.5 }]);
+    const rows = [
+      { key: "all", label: `All ${num(d.all.length)} articles`, pts: d.all.map(v => ["", v]), color: C.context },
+      { key: "sirens", label: "Sirens", pts: d.sirens, color: C.siren },
+      { key: "monsters", label: "Monsters", pts: d.monsters, color: C.monster },
+    ];
+    const median = a => { const s = [...a].sort((x, y) => x - y); const n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+    const jitter = i => ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
+    const top = Math.max(...d.all);
+    const ticks = [0, 1, 10, 100, 1000].filter(v => v <= top);
+    const medians = rows.map(r => median(r.pts.map(p => p[1])));
+    const medianText = m => `median ${num(m, m % 1 ? 1 : 0)}`;
+    function draw(width) {
+      const labelMax = Math.max(...rows.map((r, k) => Math.max(textWidth(r.label), textWidth(medianText(medians[k]), 12)))) + 4;
+      const x0 = labelMax + 14, x1 = width - 10, rowH = 54, axisTop = 22;
+      const h = axisTop + rows.length * rowH + 24;
+      const s = newSvg(body, width, h, fig.querySelector(".fig-title").textContent);
+      const t = v => Math.log10(1 + v);
+      const x = v => x0 + (t(v) / t(top)) * (x1 - x0);
+      svg("rect", { x: x(d.top_tenth), y: axisTop - 6, width: x1 - x(d.top_tenth), height: rows.length * rowH + 6, fill: C.band }, s);
+      label(s, x1, h - 6, "Best-linked tenth", { anchor: "end", fill: C.ink2, size: 12 });
+      for (const v of ticks) {
+        svg("line", { x1: x(v), x2: x(v), y1: axisTop - 6, y2: axisTop + rows.length * rowH, stroke: C.grid }, s);
+        label(s, x(v), axisTop - 12, num(v), { anchor: "middle", fill: C.ink2, size: 12 });
+      }
+      label(s, x0, h - 6, "Articles linking to it", { fill: C.ink2, size: 12 });
+      rows.forEach((r, k) => {
+        const y = axisTop + k * rowH, cy = y + rowH / 2;
+        // the median goes under the row's name, so it never sits on a dot
+        label(s, labelMax, cy - 8, r.label, { anchor: "end", baseline: "central" });
+        label(s, labelMax, cy + 10, medianText(medians[k]), { anchor: "end", baseline: "central", fill: C.ink2, size: 12 });
+        const g = svg("g", {}, s);
+        r.pts.forEach(([title, v], i) => {
+          const dy = (jitter(i + 7 * k) - 0.5) * (rowH - 18);
+          const c = svg("circle", { cx: x(v).toFixed(1), cy: (cy + dy).toFixed(1), r: r.key === "all" ? 1.6 : 4.2,
+                                    fill: r.color, "fill-opacity": r.key === "all" ? 0.6 : 1,
+                                    stroke: r.key === "all" ? null : C.paper, "stroke-width": r.key === "all" ? null : 1.2 }, g);
+          if (r.key !== "all") hoverable(c, () => [
+            { lead: true, strong: num(v), text: ` article${v === 1 ? "" : "s"} link to it` },
+            { head: true, text: title },
+            { key: r.color, text: r.key === "sirens" ? "Among the 40 strongest sirens" : "Among the 40 strongest monsters" },
+          ]);
+        });
+        svg("line", { x1: x(medians[k]), x2: x(medians[k]), y1: y + 6, y2: y + rowH - 6, stroke: C.ink, "stroke-width": 2 }, s);
+      });
+    }
+    responsive(body, draw);
+    const share = a => a.filter(p => p[1] > d.top_tenth).length;
+    tableView(fig, [{ label: "" }, { label: "Median incoming links", num: true }, { label: "In the best-linked tenth", num: true }],
+      [["Sirens (40 strongest)", num(median(d.sirens.map(p => p[1])), 1), `${share(d.sirens)} of 40`],
+       ["Monsters (40 strongest)", num(median(d.monsters.map(p => p[1])), 1), `${share(d.monsters)} of 40`],
+       ["All articles", num(median(d.all), 1), "10%"]]);
+  }
+
   // ======================================================== the closing chart
   function navbox(fig, data) {
     for (const list of fig.querySelectorAll(".nb-list")) {
@@ -546,7 +838,7 @@
   }
 
   // ======================================================== boot
-  const DRAW = { ranked, scatter, checks, pull, giveUp, navbox };
+  const DRAW = { ranked, scatter, checks, pull, giveUp, navbox, quality, odds, scan, puzzles, hubs };
   const cache = {};
   const load = src => (cache[src] = cache[src] || fetch(base + src + version).then(r => r.json()));
   async function boot() {
