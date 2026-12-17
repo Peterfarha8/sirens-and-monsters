@@ -1,5 +1,5 @@
-/* Contents: shown once the reader is past the hero, it marks the section in view.
-   On narrower screens a button in the corner opens and closes it. */
+/* Contents: it marks the section in view. On wide screens it sits beside the story;
+   on narrower ones a button in the corner, shown once the reader is past the hero, opens and closes it. */
 (function () {
   "use strict";
   const toc = document.getElementById("toc");
@@ -8,6 +8,7 @@
   const toggle = toc.querySelector(".toc-toggle");
   const links = Array.from(toc.querySelectorAll(".toc-list a"));
   const targets = links.map((a) => document.getElementById(a.getAttribute("href").slice(1)));
+  const wide = window.matchMedia("(min-width: 1440px)");
   toc.classList.add("js");
 
   function setOpen(open) {
@@ -31,8 +32,9 @@
     pending = false;
     const vh = window.innerHeight;
     const pastHero = !hero || hero.getBoundingClientRect().bottom < vh * 0.4;
-    toc.classList.toggle("is-hidden", !pastHero);
-    if (!pastHero) setOpen(false);
+    const hidden = !wide.matches && !pastHero;
+    toc.classList.toggle("is-hidden", hidden);
+    if (hidden) setOpen(false);
     let current = 0;
     targets.forEach((el, i) => {
       if (el && el.getBoundingClientRect().top <= vh * 0.3) current = i;

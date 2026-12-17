@@ -392,17 +392,23 @@ html { scroll-padding-top: 1.2rem; }
 .toc-tag { color: var(--ink-2); font-size: 0.82rem; white-space: nowrap; }
 .toc-toggle { display: none; }
 .toc.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-/* Wide screens: the contents sit in the margin to the right of the story, once the hero is passed */
+.page-body { position: relative; }
+/* Wide screens: the contents start in the margin to the right of the story, level with its first line,
+   and follow the reader down the page */
 @media (min-width: 1440px) {
-  .toc {
-    position: fixed;
-    z-index: 10;
-    top: 5rem;
+  .toc-rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
     left: calc(50% + 32.5rem);
     width: min(15rem, calc(50vw - 34rem));
-    max-height: calc(100vh - 7rem);
+    padding-top: 3.5rem;
+  }
+  .toc {
+    position: sticky;
+    top: 1.5rem;
+    max-height: calc(100vh - 3rem);
     overflow-y: auto;
-    transition: opacity 0.25s ease, visibility 0.25s;
   }
 }
 /* Narrower screens: a button in the corner opens the contents */
