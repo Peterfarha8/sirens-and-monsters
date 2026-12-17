@@ -211,7 +211,7 @@
       const x = logScale(d0, d1, x0, x1);
       for (const t of ticks) {
         svg("line", { x1: x(t), x2: x(t), y1: top - 6, y2: h - 4, stroke: t === 1 ? C.axis : C.grid, "stroke-width": 1 }, s);
-        label(s, x(t), top - 12, fraction(t), { anchor: "middle", fill: C.ink2, size: 12 });
+        label(s, x(t), top - 12, `×${fraction(t)}`, { anchor: "middle", fill: C.ink2, size: 12 });
       }
       const g = svg("g", { role: "list" }, s);
       rows.slice(0, shown).forEach((r, i) => {
@@ -224,7 +224,11 @@
         svg("line", { x1: x(r.low), x2: x(r.high), y1: y, y2: y, stroke: color, "stroke-width": 2,
                       "stroke-linecap": "round", "stroke-opacity": 0.45 }, row);
         svg("circle", { cx: x(r.score), cy: y, r: 4.5, fill: color, stroke: C.paper, "stroke-width": 2 }, row);
-        if (i === 0) label(row, x(r.high) + 8, y, `${ratio(r.score)}×`, { fill: C.ink2, size: 12, baseline: "central" });
+        if (i === 0) {
+          const end = label(row, x(r.high) + 8, y, `×${ratio(r.score)}`, { fill: C.ink2, size: 12, baseline: "central" });
+          end.setAttribute("stroke", C.paper); end.setAttribute("stroke-width", 3);
+          end.setAttribute("paint-order", "stroke"); end.setAttribute("stroke-linejoin", "round");
+        }
         hoverable(row, () => lines(r), () => band.setAttribute("fill", C.band), () => band.setAttribute("fill", "transparent"));
       });
     }
@@ -298,24 +302,40 @@
       }
       // a few names, placed where they do not collide
       const boxes = [];
+      const strong = pts.filter(q => p.hl.has(q.i));
+      const covers = box => strong.some(q => q.cx > box.x - 4 && q.cx < box.x + box.w + 4 && q.cy > box.y - 4 && q.cy < box.y + box.h + 4);
       for (const name of p.names) {
         const i = titles.indexOf(name);
         if (i < 0 || !(d.expected[i] > 0)) continue;
         const cx = X(d.expected[i]), cy = Y(d.observed[i]);
         const tw = textWidth(name, 12);
-        const tries = [[cx + 8, cy + 4, "start"], [cx - 8, cy + 4, "end"], [cx, cy - 9, "middle"], [cx, cy + 16, "middle"]];
-        for (const [lx, ly, anchor] of tries) {
-          const bx = anchor === "start" ? lx : anchor === "end" ? lx - tw : lx - tw / 2;
-          const box = { x: bx - 2, y: ly - 11, w: tw + 4, h: 14 };
-          const inside = box.x > ox + m.l && box.x + box.w < ox + side - 2 && box.y > oy + m.t - 4 && box.y + box.h < oy + m.t + h;
-          if (inside && !boxes.some(b => box.x < b.x + b.w && b.x < box.x + box.w && box.y < b.y + b.h && b.y < box.y + box.h)) {
-            boxes.push(box);
-            const halo = label(g, lx, ly, name, { anchor, size: 12, fill: C.ink });
-            halo.setAttribute("stroke", C.paper); halo.setAttribute("stroke-width", 3.5);
-            halo.setAttribute("paint-order", "stroke"); halo.setAttribute("stroke-linejoin", "round");
-            svg("circle", { cx, cy, r: 3.6, fill: "none", stroke: C.ink, "stroke-width": 1 }, g);
-            break;
+        if (side < 400 && tw > side * 0.33) continue;  // on a phone, a long name would hide the dots it is meant to point at
+        // sirens sit above the diagonal, so their names go up and left; monsters sit below it, so theirs go down and right
+        // the fourth value asks for a thin leader line from the dot to a name set further away
+        const tries = p.key === "costly"
+          ? [[cx - 8, cy - 6, "end"], [cx, cy - 10, "middle"], [cx - 16, cy - 18, "end", 1], [cx - 24, cy - 34, "end", 1],
+             [cx - 8, cy + 4, "end"], [cx + 8, cy + 4, "start"]]
+          : [[cx + 8, cy + 12, "start"], [cx, cy + 18, "middle"], [cx + 16, cy + 26, "start", 1], [cx + 24, cy + 40, "start", 1],
+             [cx + 8, cy + 4, "start"], [cx - 8, cy + 4, "end"]];
+        let placed = false;
+        for (const strict of [true, false]) {
+          for (const [lx, ly, anchor, lead] of tries) {
+            const bx = anchor === "start" ? lx : anchor === "end" ? lx - tw : lx - tw / 2;
+            const box = { x: bx - 2, y: ly - 11, w: tw + 4, h: 14 };
+            const inside = box.x > ox + m.l && box.x + box.w < ox + side - 2 && box.y > oy + m.t - 4 && box.y + box.h < oy + m.t + h;
+            if (inside && !boxes.some(b => box.x < b.x + b.w && b.x < box.x + box.w && box.y < b.y + b.h && b.y < box.y + box.h)
+                && (!strict || !covers(box))) {
+              boxes.push(box);
+              if (lead) svg("line", { x1: cx, y1: cy, x2: anchor === "end" ? lx + 2 : lx - 2, y2: ly - 4, stroke: C.ink, "stroke-width": 0.8 }, g);
+              const halo = label(g, lx, ly, name, { anchor, size: 12, fill: C.ink });
+              halo.setAttribute("stroke", C.paper); halo.setAttribute("stroke-width", 3.5);
+              halo.setAttribute("paint-order", "stroke"); halo.setAttribute("stroke-linejoin", "round");
+              svg("circle", { cx, cy, r: 3.6, fill: "none", stroke: C.ink, "stroke-width": 1 }, g);
+              placed = true;
+              break;
+            }
           }
+          if (placed) break;
         }
       }
       // nearest-point hover over the whole plot area
@@ -392,6 +412,7 @@
       let y = top;
       spec.rows.forEach((r, k) => {
         if (r.group) {
+          svg("rect", { x: 0, y: y + 6, width: textWidth(r.group, 13, 700) + 6, height: groupH - 10, fill: C.paper }, s);
           label(s, 0, y + groupH - 10, r.group, { weight: 700, size: 13 });
           y += groupH;
           return;
@@ -477,7 +498,7 @@
       values: Object.fromEntries(series.map(se => [se.key, { v: d[se.key][k].multiplier, lo: d[se.key][k].low, hi: d[se.key][k].high }])),
       tip: tipFor(lab, k, n),
     });
-    const rows = [{ group: "Kind of article, against all others" },
+    const rows = [{ group: "Kind of article, against similar ones" },
                   ...groups.map(([k, lab]) => row(k, lab, d.articles[k])),
                   { group: "Length" }, row("log2_words", "Twice as long")];
     dotRows(fig, {
@@ -520,6 +541,7 @@
       label(s, width, top - 12, "Change", { anchor: "end", fill: C.ink2, size: 12 });
       let y = top;
       for (const b of blocks) {
+        svg("rect", { x: 0, y: y + 6, width: textWidth(b.title, 13, 700) + 6, height: groupH - 10, fill: C.paper }, s);
         label(s, 0, y + groupH - 10, b.title, { weight: 700, size: 13 });
         y += groupH;
         for (const [key, lab, short] of order) {
@@ -733,7 +755,7 @@
           { lead: true, strong: pct(l.share), text: ` of the first clicks (${num(l.games)} games)` },
           { head: true, text: l.title },
           { key: color, text: l.kind === "closer" ? "One step closer to the target" : `${kindLabel}: ${l.kind === "same" ? "leaves the player as far away" : "takes the player further"}` },
-          { text: `${pct(l.gave_up)} of these players gave up` },
+          { text: `${pct(l.gave_up)} of these games were given up` },
         ], () => band.setAttribute("fill", C.band), () => band.setAttribute("fill", "transparent"));
       });
       const e = p.effect;

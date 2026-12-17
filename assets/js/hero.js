@@ -149,7 +149,7 @@
       const [kx, ky] = L.key;
       const key = el("g", { class: "reveal" }, g);
       el("line", { x1: kx, y1: ky - 6, x2: kx + 44, y2: ky - 6, class: "taken" }, key);
-      el("text", { x: kx + 58, y: ky, class: "key", "font-size": L.key }, key).textContent = "the route 144 players took";
+      el("text", { x: kx + 58, y: ky, class: "key", "font-size": L.key }, key).textContent = "the route taken in 144 games";
       el("line", { x1: kx, y1: ky + 24, x2: kx + 44, y2: ky + 24, class: "shortcut" }, key);
       el("text", { x: kx + 58, y: ky + 30, class: "key", "font-size": L.key }, key).textContent = "a shortest route";
       extras.push(shortPath, shortGroup, key);

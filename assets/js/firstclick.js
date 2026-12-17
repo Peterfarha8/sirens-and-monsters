@@ -66,17 +66,17 @@
 
     function verdict(pick) {
       const n = pick.games;
-      const here = n ? `${n.toLocaleString("en")} of the ${total.toLocaleString("en")} first clicks went here.` : "No player started here.";
+      const here = n ? `${n.toLocaleString("en")} of the ${total.toLocaleString("en")} first clicks went here.` : "No game began here.";
       if (pick.kind === "closer") {
-        return `Good instinct. ${pick.title} takes you one click closer to Telephone. Only ${pct(closerShare)} of players started on one of the ${closer.length} links that do. ${here}`;
+        return `Good instinct. ${pick.title} takes you one click closer to Telephone. Only ${pct(closerShare)} of the games began with one of the ${closer.length} links that do. ${here}`;
       }
       if (pick.title === "Computer science") {
-        return `You did what ${pct(n / total)} of players did. Computer science sounds like the way to Telephone, but from there it is still three clicks away.`;
+        return `You did what players did in ${pct(n / total)} of the games. Computer science sounds like the way to Telephone, but from there it is still three clicks away.`;
       }
       if (pick.siren) {
         return `${pick.title} is a siren, and it keeps Telephone three clicks away. ${here}`;
       }
-      return `${pick.title} keeps Telephone three clicks away. You are in good company: ${pct(1 - closerShare)} of players started on a link that did not get them closer. ${here}`;
+      return `${pick.title} keeps Telephone three clicks away. You are in good company: ${pct(1 - closerShare)} of the games began with a link that brought the player no closer. ${here}`;
     }
 
     function show(title) {
