@@ -1,5 +1,6 @@
 /* Contents: it marks the section in view. On wide screens it sits beside the story;
-   on narrower ones a button in the corner, shown once the reader is past the hero, opens and closes it. */
+   on narrower ones a button in the corner, shown once the reader is past the hero, opens and closes it.
+   The button steps aside while the reader scrolls down and comes back when they scroll up. */
 (function () {
   "use strict";
   const toc = document.getElementById("toc");
@@ -28,13 +29,20 @@
   });
 
   let pending = false;
+  let lastY = window.scrollY;
   function update() {
     pending = false;
     const vh = window.innerHeight;
+    const y = window.scrollY;
     const pastHero = !hero || hero.getBoundingClientRect().bottom < vh * 0.4;
     const hidden = !wide.matches && !pastHero;
     toc.classList.toggle("is-hidden", hidden);
     if (hidden) setOpen(false);
+    if (!wide.matches && !toc.classList.contains("open")) {
+      if (y > lastY + 4) toc.classList.add("tucked");
+      else if (y < lastY - 4) toc.classList.remove("tucked");
+    }
+    lastY = y;
     let current = 0;
     targets.forEach((el, i) => {
       if (el && el.getBoundingClientRect().top <= vh * 0.3) current = i;

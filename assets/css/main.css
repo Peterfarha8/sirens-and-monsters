@@ -450,7 +450,11 @@ html { scroll-padding-top: 1.2rem; }
     box-shadow: 0 2px 10px rgba(32, 33, 34, 0.16);
   }
   .toc.open .toc-panel { display: block; }
-  .toc.js { transition: opacity 0.25s ease, visibility 0.25s; }
+  .toc.js { transition: opacity 0.25s ease, visibility 0.25s, transform 0.25s ease; }
+  /* out of the way while the reader scrolls down, back on the way up */
+  .toc.js.tucked:not(.open) { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(0.6rem); }
+  /* room for the last links to scroll clear of the button */
+  body .colophon { padding-bottom: 5.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .toc, .toc.js { transition: none; }
